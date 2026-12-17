@@ -15,7 +15,8 @@ Technical Support Engineer · 백엔드 개발 경험 기반 기술지원 · 업
 - API·DB·로그를 직접 확인할 수 있어, 단순 문의 전달이 아니라 원인 후보까지 좁혀서 개발팀에 넘깁니다
 - 반복되는 문의와 수작업은 스크립트, 체크리스트, 내부 도구로 바꿔 왔습니다
 - AI 도구(Claude Code)를 업무와 개인 프로젝트에 적극 활용합니다. 요구사항 정의, 설계 방향 결정, 결과물 검증과 배포·운영을 맡는 방식입니다
-- 개인 서비스를 직접 운영하면서 배포, 모니터링, 장애 대응, 결제 연동, API 비용 관리까지 맡고 있습니다. 대표적으로 유튜버의 주식·코인 전망을 실제 가격으로 채점하는 [CONTRA](https://contra.party), 토스 앱인토스에 출시한 [그 말 사실이야?](https://tossminiapp.com/s/T4vTorBv), 쿠팡 위탁판매 [무인 운영 시스템](https://github.com/lirongzzuin/coupang-dropship-engine-public)을 홈서버(Mac mini)에서 운영 중입니다
+- 개인 서비스를 직접 운영하면서 배포, 모니터링, 장애 대응, 결제 연동, API 비용 관리까지 맡고 있습니다
+- 지금 운영 중인 서비스는 유튜버의 주식·코인 전망을 실제 가격으로 채점하는 [CONTRA](https://contra.party), 토스 앱인토스에 출시한 [그 말 사실이야?](https://tossminiapp.com/s/T4vTorBv), 쿠팡 위탁판매 [무인 운영 시스템](https://github.com/lirongzzuin/coupang-dropship-engine-public)이고, 모두 홈서버(Mac mini)에서 돌리고 있습니다
 
 ---
 
@@ -57,29 +58,44 @@ Technical Support Engineer · 백엔드 개발 경험 기반 기술지원 · 업
 
 ---
 
+## How I Run Services
+
+개인 서비스를 운영하면서 지키는 기준입니다. 기술지원 업무에서 장애를 다루며 배운 것을 그대로 옮겼습니다.
+
+| 기준 | 실제로 하는 일 |
+|---|---|
+| 바꾸기 전에 되돌릴 길부터 | 운영 DB 와 설정을 백업하고 QA 서버에서 먼저 시험한 뒤 배포합니다. 쿠팡 위탁 시스템은 CI 를 통과한 커밋만 받고, 배포 후 상태 점검에 실패하면 이전 버전으로 되돌립니다 |
+| 기본값은 안전한 쪽으로 | 실주문·실결제에 닿는 기능은 꺼진 상태(dry-run)가 기본이고, 명시적으로 켠 것만 실제로 동작합니다 |
+| 이상하면 멈추기 | 주문 실패가 몰리면 판매를 자동으로 중지합니다. 수집한 데이터가 평소보다 크게 줄면 반영하지 않고 알림을 보냅니다 |
+| 돈이 오가는 곳은 다시 확인 | 결제는 서버가 결제사에 다시 확인한 뒤에만 이용권을 지급하고, 같은 주문은 한 번만 처리합니다. 결제사 기록과 주기적으로 대사합니다 |
+| 비용에는 상한을 | AI 호출에 일·월 상한을 두고, 무료 한도 안에서 돌도록 작업 주기를 설계합니다 |
+| 알림은 사람이 봐야 할 것만 | 정상 동작은 조용히 넘기고, 예외만 텔레그램으로 받습니다 |
+
+---
+
 ## Selected Projects
 
-직접 기획하고 AI 도구(Claude Code)로 구현해 배포·운영한 프로젝트입니다. 제 역할은 문제 정의, 기능 범위 설정, 구조 결정, 결과물 검증, 배포 후 운영입니다.
-저장소마다 README 에 해결한 문제, 설계 이유, 한계와 현재 상태를 솔직하게 적어 두었습니다.
+직접 기획하고 AI 도구(Claude Code)로 구현한 프로젝트입니다. 제 역할은 문제 정의, 기능 범위 설정, 구조 결정, 결과물 검증, 배포 후 운영입니다.
+지금 운영 중인 것, 멈춘 것, 만드는 중인 것을 나눠 적었고, 공개 저장소에는 README 에 해결한 문제, 설계 이유, 한계와 현재 상태를 솔직하게 적어 두었습니다.
 
 ### 운영 중
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
-| [CONTRA](https://contra.party) | 주식·코인 유튜버가 영상에서 한 "오른다·내린다"를 기록하고 이후 실제 가격으로 채점하는 서비스. 27개 채널의 새 영상을 자동 수집 → 자막 추출 → Claude 로 주장 추출 → 1·3·5·10 거래일 뒤 결과와 비교 (영상 1,950개 수집, 주장 3,154건 추출). 기준가는 업로드 시점에 이미 확정된 종가만 써서 미래 가격을 미리 보지 않도록 했고, 영상별 팩트체크·채널 순위·알림을 제공. 결제(카카오페이·포트원)는 미완료 주문 15분 주기 복구와 일 단위 대사까지 구현했고 판매는 아직 열지 않음. 검색엔진용 서버 렌더링, 매일 DB 백업, Mac mini + Cloudflare Tunnel 자체 운영 (pytest 506건, Playwright 점검 스크립트 21개, 비공개 저장소) | Python, FastAPI, SQLite, Next.js 16, Claude API, launchd |
-| [그 말 사실이야?](https://tossminiapp.com/s/T4vTorBv) | 유튜브 링크를 넣으면 영상 속 주장을 뉴스·공공 자료와 비교해 출처와 함께 보여 주는 토스 앱인토스 미니앱 (출시). CONTRA 의 팩트체크 기능에서 갈라냈고, CONTRA 코드를 불러오면 실패하는 테스트로 두 서비스의 분리를 강제. 인앱 결제는 서버가 mTLS 로 주문 상태를 확인한 뒤에만 이용권을 지급하고 주문당 1회만 처리, 6시간마다 환불 동기화. 월 AI 예산 상한, 운영과 분리된 E2E 시험 환경 (서버 테스트 51개, 비공개 저장소) | Python, FastAPI, SQLite, React, Vite, Toss TDS, Claude API |
-| [쿠팡 위탁판매 무인 운영 시스템](https://github.com/lirongzzuin/coupang-dropship-engine-public) | 상품 선정 → 등록 → 주문 수집 → 공급처 발주 → 송장 → 정산 대사까지 자동 처리하고 사람은 예외 알림만 처리. 실주문을 지키는 안전 플래그, 19개 상태의 주문 상태머신·멱등 처리, 이상 감지 시 자동 판매중지, CI 통과 커밋만 받는 자동 업데이트와 롤백, 개인정보 암호화·감사 로그 (테스트 357개) | TypeScript, Fastify, PostgreSQL, React, Vitest, GitHub Actions |
-| [육아 영상 자동 편집 파이프라인](https://github.com/lirongzzuin/filmcraft-shorts-pipeline) | 직접 촬영한 가족 영상을 넣으면 편집 기획(plan.json) 검증 → 오픈소스 편집기(FilmCraft)를 MCP 로 원격 조작해 쇼츠·롱폼 빌드 → 규격·음량·자막 겹침 QA → 업로드 일정·배포 → 성과 수집까지 처리하는 개인 채널용 파이프라인. 내레이션 음성 합성, 부모 외 얼굴 흐림과 창밖 풍경(위치 노출) 감지, 텔레그램 봇으로 제작 요청 (단위 테스트 123개, 열람 전용 공개 사본) | Python, MCP, Swift(macOS Vision), Whisper, YouTube API |
-| [storage keeper](https://github.com/lirongzzuin/storage-keeper) | 256GB Mac 의 오래된 작업 파일을 외장 SSD 로 해시 검증 후 옮기고 링크로 대체하는 운영 자동화. SSD 연결 감시·자동 재마운트, 복사 중 연결이 끊겨도 원본 보존, 여유 공간이 부족하면 캐시 정리 | Python, launchd, macOS 시스템 도구 |
+| [CONTRA](https://contra.party) | 주식·코인 유튜버가 영상에서 한 "오른다·내린다"를 기록해 두고, 이후 실제 가격으로 채점해 보여 주는 서비스. 27개 채널의 새 영상을 자동으로 수집해 자막에서 주장을 뽑고(Claude), 1·3·5·10 거래일 뒤 가격과 비교 (영상 1,950개 수집, 주장 3,154건 추출). 채점 기준가는 영상이 올라온 시점에 이미 확정된 종가만 써서 나중 가격이 섞이지 않게 함. 결제(카카오페이·포트원)는 중단된 주문의 자동 복구와 결제사 기록 대사까지 구현했고 판매는 아직 열지 않음. Mac mini 와 Cloudflare Tunnel 로 직접 운영 (pytest 506건, Playwright 점검 스크립트 21개, 비공개 저장소) | Python, FastAPI, SQLite, Next.js 16, Claude API, launchd |
+| [그 말 사실이야?](https://tossminiapp.com/s/T4vTorBv) | 유튜브 링크를 넣으면 영상 속 주장을 뉴스·공공 자료와 비교해 출처와 함께 보여 주는 토스 앱인토스 미니앱 (출시). CONTRA 의 팩트체크 기능을 떼어 내 만들었고, CONTRA 코드를 불러오면 실패하는 테스트를 두어 두 서비스가 섞이지 않게 함. 인앱 결제는 서버가 주문 상태를 직접 확인(mTLS)한 뒤에만 이용권을 지급하고, 주문 하나는 한 번만 처리하며, 6시간마다 환불 내역을 맞춤. 월 AI 예산 상한, 운영과 분리된 E2E 시험 환경 (서버 테스트 51개, 비공개 저장소) | Python, FastAPI, SQLite, React, Vite, Toss TDS, Claude API |
+| [쿠팡 위탁판매 무인 운영 시스템](https://github.com/lirongzzuin/coupang-dropship-engine-public) | 상품 선정 → 등록 → 주문 수집 → 공급처 발주 → 송장 → 정산 대사까지 자동으로 처리하고, 사람은 예외 알림만 확인. 실주문을 지키는 안전 플래그, 19개 상태의 주문 상태머신과 멱등 처리, 이상 감지 시 자동 판매중지, CI 통과 커밋만 받는 자동 업데이트와 롤백, 개인정보 암호화와 감사 로그 (테스트 357개) | TypeScript, Fastify, PostgreSQL, React, Vitest, GitHub Actions |
+| [육아 영상 자동 편집 파이프라인](https://github.com/lirongzzuin/filmcraft-shorts-pipeline) | 직접 촬영한 가족 영상을 넣으면 편집 기획(plan.json) 검증 → 오픈소스 편집기(FilmCraft)를 MCP 로 원격 조작해 쇼츠·롱폼 빌드 → 규격·음량·자막 겹침 QA → 업로드 일정·배포 → 성과 수집까지 이어서 처리하는 개인 채널용 파이프라인. 내레이션 음성 합성, 부모 외 얼굴 흐림, 집 위치가 드러날 수 있는 창밖 화면 감지, 텔레그램 봇으로 제작 요청 (단위 테스트 123개, 열람 전용 공개 사본) | Python, MCP, Swift(macOS Vision), Whisper, YouTube API |
+| [storage keeper](https://github.com/lirongzzuin/storage-keeper) | 256GB Mac 의 오래된 작업 파일을 외장 SSD 로 옮기고 그 자리를 링크로 대체하는 운영 자동화. 해시가 일치할 때만 원본을 지우고, 복사 중 연결이 끊겨도 원본을 보존. SSD 연결 감시와 자동 재마운트, 여유 공간이 부족하면 캐시 정리 | Python, launchd, macOS 시스템 도구 |
 
 ### 현장·업무 문제를 푼 프로젝트
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
 | [오피스텔 방문차량 관리](https://github.com/lirongzzuin/officetel-visitor-parking) | 입주민이 휴대폰으로 방문차량을 등록하면 관리사무소 PC 의 에이전트가 기존 주차관제 프로그램 DB 에 반영. 현장 방문이 1~2회뿐이라 진단 도구로 DB 형식을 원격 확인하고, dry-run·자동 업데이트·롤백으로 원격 운영하도록 설계 (실제 건물 적용용, 공개 사본) | Next.js, Supabase, Python, MS Access(ODBC), GitHub Actions |
-| [위탁판매 CS 자동화 허브](https://github.com/lirongzzuin/ssokgolla-cs-hub) | 채널톡 AI 상담원(ALF)이 주문 조회·취소·배송지 변경·반품 접수를 직접 처리할 수 있게 해 주는 API. 본인 확인과 '발주 전/후' 정책표(36칸 모두 테스트)를 통과한 요청만 실행하고, 로그의 개인정보는 가림 (데모 단계, 테스트 91개) | Cloudflare Workers, Hono, D1, Zod, Vitest |
-| [고객 요청 처리 현황 대시보드](https://github.com/lirongzzuin/jira-feedback-dashboard) | Slack 으로 들어온 고객 요청과 Jira 티켓 처리 현황을 칸반·고객사별·목록으로 보는 운영 대시보드 (업무용 도구의 공개 사본) | Next.js 16, React 19, Tailwind, Vercel |
-| [기술지원 가이드 Slack 봇](https://github.com/lirongzzuin/technical-guide-bot-for-slack) | 기술지원 표준 가이드를 슬래시 명령으로 바로 조회하고 오류 메시지로 역검색. 요청 서명 검증, Slack 3초 응답 제한 대응 (가이드 내용은 예시로 바꾼 공개 사본) | Cloudflare Workers, JavaScript, Python |
+| [위탁판매 CS 자동화 허브](https://github.com/lirongzzuin/ssokgolla-cs-hub) | 채널톡 AI 상담원(ALF)이 주문 조회·취소·배송지 변경·반품 접수를 직접 처리할 수 있게 해 주는 API. 본인 확인을 거치고, 공급처 발주 전인지 후인지에 따른 정책표(36칸 모두 테스트)를 통과한 요청만 실행. 로그에는 개인정보를 가려서 남김 (데모 단계, 테스트 91개) | Cloudflare Workers, Hono, D1, Zod, Vitest |
+| [고객 요청 처리 현황 대시보드](https://github.com/lirongzzuin/jira-feedback-dashboard) | Slack 으로 들어온 고객 요청이 Jira 티켓으로 어떻게 처리되고 있는지를 칸반·고객사별·목록으로 보는 운영 대시보드 (업무용 도구의 공개 사본) | Next.js 16, React 19, Tailwind, Vercel |
+| [기술지원 가이드 Slack 봇](https://github.com/lirongzzuin/technical-guide-bot-for-slack) | 기술지원 표준 가이드를 슬래시 명령으로 바로 찾아보고, 오류 메시지로도 거꾸로 검색. 요청 서명 검증, Slack 의 3초 응답 제한 대응 (가이드 내용은 예시로 바꾼 공개 사본) | Cloudflare Workers, JavaScript, Python |
 | [BabyGoGo](https://github.com/lirongzzuin/babygogo) | 내 주변 유아 동반 가능 장소 위치 기반 검색. 카카오·구글·네이버 API 교차 활용, API 비용 제어 설계 | Next.js 14, Supabase, PostGIS, PWA |
 | [KIS Trading Alert Bot](https://github.com/lirongzzuin/KIS_Discord_Alert_Bot) | 한국투자증권 OpenAPI 로 체결·자산 변동, ETF 브리핑을 Discord·Telegram 으로 알림 (Fly.io 에 배포해 운영, 현재 중지) | Python, KIS OpenAPI, Discord API |
 
@@ -94,10 +110,10 @@ Technical Support Engineer · 백엔드 개발 경험 기반 기술지원 · 업
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
-| 우리 동네 국회의원 (비공개) | 동네 이름으로 지역구 국회의원을 찾고 재산 신고·후원금·법안 통과 실적을 보여 주는 토스 앱인토스 미니앱. 의원 299명, 254개 지역구, 동 3,559개 매핑. 데이터는 매주 자동 갱신하되 의원 수가 250명 미만이거나 법안 수가 10% 넘게 줄면 반영하지 않고 이슈를 생성. AI 요약 일일 상한, 의원 사진을 이미지 1장(258KB)으로 묶기, 공유 카드 이미지 생성 (서버 운영 중, 앱 출시 준비 중) | Python, Flask, Vite, 국회 Open API, Claude API, GitHub Actions |
-| 마트맵 (비공개) | 대형마트 5개 체인 지점의 오늘·지금 영업 여부를 지도에 표시. 지역별 의무휴업 규칙과 음력 명절을 계산하고, 확인되지 않은 규칙은 '영업'이 아니라 '모름'으로 표시. 무료 요금제 한도 안에서 돌도록 5분 주기 작업 하나로 모든 일정을 처리 (테스트 250개, 배포 전) | TypeScript, Cloudflare Workers(D1·KV·R2·Queues), React Router 7, Hono |
-| Hands Off · 손대지 마세요 (비공개) | 아무것도 건드리지 않아야 이기는 코미디 게임. 키·클릭·마우스 이동·창 이탈을 한곳에서 감시하고, 효과음은 파일 없이 코드로 합성. Windows·Mac·Android·웹·앱인토스 빌드까지 만든 상태 (출시 전) | Unity 6, C# |
-| 태양광 부지 분석 플랫폼 (비공개) | 이격거리 규제·계통 여유·예상 발전량을 지도에서 확인하는 서비스. 법령·조례를 코드가 아닌 버전 있는 규칙 데이터로 관리하는 구조까지 잡은 초기 단계 | Python, FastAPI, PostGIS, Next.js, MapLibre |
+| 우리 동네 국회의원 (비공개) | 동네 이름으로 지역구 국회의원을 찾고 재산 신고·후원금·법안 통과 실적을 보여 주는 토스 앱인토스 미니앱 (의원 299명, 254개 지역구, 동 3,559개 매핑). 데이터는 매주 자동으로 갱신하되, 의원 수가 250명 미만이거나 법안 수가 10% 넘게 줄면 반영하지 않고 이슈를 생성. AI 요약 일일 상한, 의원 사진을 이미지 한 장(258KB)으로 묶어 로딩 단축, 공유 카드 이미지 생성 (서버 운영 중, 앱 출시 준비 중) | Python, Flask, Vite, 국회 Open API, Claude API, GitHub Actions |
+| 마트맵 (비공개) | 대형마트 5개 체인 지점이 오늘, 그리고 지금 영업하는지를 지도에 표시. 지역별 의무휴업 규칙과 음력 명절을 계산하고, 확인되지 않은 규칙은 '영업'이 아니라 '모름'으로 표시. 무료 요금제 한도 안에서 돌도록 5분 주기 작업 하나가 모든 일정을 처리 (테스트 250개, 배포 전) | TypeScript, Cloudflare Workers(D1·KV·R2·Queues), React Router 7, Hono |
+| Hands Off · 손대지 마세요 (비공개) | 아무것도 건드리지 않아야 이기는 코미디 게임. 키 입력·클릭·마우스 이동·창 이탈을 한곳에서 감시하고, 효과음은 파일 없이 코드로 합성. Windows·Mac·Android·웹·앱인토스용 빌드까지 만든 상태 (출시 전) | Unity 6, C# |
+| 태양광 부지 분석 플랫폼 (비공개) | 이격거리 규제, 계통 여유, 예상 발전량을 지도에서 확인하는 서비스. 법령·조례를 코드에 박지 않고 버전이 있는 규칙 데이터로 관리하는 구조까지 잡은 초기 단계 | Python, FastAPI, PostGIS, Next.js, MapLibre |
 
 <details>
 <summary>그 외 프로젝트 (프로토타입·학습)</summary>
